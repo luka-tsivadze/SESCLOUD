@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Vusion Console · Studio</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><i></i>Vusion<b>Console</b></div>
+  <nav><a href="index.html">API</a><a href="manager.html">Manager</a><a class="on" href="studio.html">Studio</a></nav>
+  <div class="scope studio-scope">
+    <select id="chain" title="Retail chain"></select>
+    <select id="store" title="Store" disabled><option value="">Choose a store</option></select>
+    <span id="storeLoadStatus" class="note" role="status" aria-live="polite"></span>
+    <span id="keyState" class="pill"></span>
+  </div>
+  <div class="studio-header-note">Designs are exported at the selected label's native pixel size.</div>
+</header>
+<main class="studio-main">
+  <section class="studio-heading">
+    <div><p class="studio-eyebrow">LABEL DESIGNER</p><h1>Studio</h1>
+      <p class="note">Create a full-screen label image, preview the BWR color conversion, then send it to selected labels.</p></div>
+    <div class="studio-model-field"><label for="modelSelect">Label model</label><select id="modelSelect"></select><small id="modelInfo" class="note"></small></div>
+  </section>
+
+  <section class="studio-layout">
+    <aside class="studio-tools studio-panel">
+      <h2>Design</h2>
+      <button id="addText" type="button" class="ghost">Add text</button>
+      <button id="addPrice" type="button" class="ghost">Add price</button>
+      <label class="studio-file-button">Add image / logo<input id="imageFile" type="file" accept="image/*"></label>
+      <button id="addBarcode" type="button" class="ghost">Add barcode</button>
+      <button id="addQr" type="button" class="ghost">Add QR code</button>
+      <div class="studio-tool-group">
+        <label for="shapeType">Shape</label>
+        <div class="studio-inline"><select id="shapeType"><option value="rect">Rectangle</option><option value="circle">Circle</option><option value="line">Line</option></select><button id="addShape" type="button">Add</button></div>
+      </div>
+      <details class="studio-custom-shape">
+        <summary>Custom SVG path</summary>
+        <label for="customPath">Path data</label>
+        <textarea id="customPath" placeholder="M 10 10 L 70 10 L 40 60 Z"></textarea>
+        <button id="addCustomPath" type="button" class="ghost">Add custom shape</button>
+      </details>
+      <hr>
+      <details class="studio-properties" open>
+        <summary>Selected object</summary>
+        <label for="textContent">Text</label><textarea id="textContent" rows="2" placeholder="Select a text object"></textarea>
+        <div class="studio-property-grid">
+          <label for="fontFamily">Font<select id="fontFamily"><option>Arial</option><option>Helvetica</option><option>Georgia</option><option>Times New Roman</option><option>Courier New</option></select></label>
+          <label for="fontSize">Size<input id="fontSize" type="number" min="5" max="152" value="18"></label>
+        </div>
+        <div class="studio-property-grid studio-style-toggles">
+          <label class="studio-check"><input id="fontBold" type="checkbox"> Bold</label>
+          <label class="studio-check"><input id="fontItalic" type="checkbox"> Italic</label>
+          <label for="textAlign">Align<select id="textAlign"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></label>
+        </div>
+        <div class="studio-property-grid">
+          <label for="fillColor">Fill<input id="fillColor" type="color" value="#000000"></label>
+          <label for="strokeColor">Stroke<input id="strokeColor" type="color" value="#000000"></label>
+        </div>
+        <label for="strokeWidth">Stroke width <b id="strokeWidthValue">1</b><input id="strokeWidth" type="range" min="0" max="12" value="1"></label>
+      </details>
+      <section class="studio-layers" aria-label="Layers">
+        <h3>Layers</h3>
+        <div class="studio-layer-actions">
+          <button id="moveToFront" type="button" class="ghost" title="Move to front">To front</button>
+          <button id="moveForward" type="button" class="ghost" title="Move forward one layer">Forward</button>
+          <button id="moveBackward" type="button" class="ghost" title="Move backward one layer">Backward</button>
+          <button id="moveToBack" type="button" class="ghost" title="Move to back">To back</button>
+        </div>
+        <ol id="layerList" class="studio-layer-list" aria-label="Object layers"></ol>
+      </section>
+      <div class="studio-tool-actions">
+        <button id="deleteObject" type="button" class="danger">Delete selected</button>
+        <button id="clearCanvas" type="button" class="danger">Clear design</button>
+      </div>
+      <p class="note">Drag objects to position them; use handles to resize or rotate. Double-click text to edit it.</p>
+    </aside>
+
+    <section class="studio-workspace">
+      <div class="studio-canvas-panel studio-panel">
+        <div class="studio-canvas-toolbar">
+          <div><b id="canvasDimensions">152 × 152 px</b><span class="note"> · image preview</span></div>
+          <div class="studio-inline studio-canvas-actions">
+            <label class="studio-zoom">Zoom <span id="zoomValue">100%</span><input id="canvasZoom" type="range" min="50" max="200" value="100"></label>
+            <button id="fitCanvas" type="button" class="ghost">Fit</button>
+            <button id="previewImage" type="button" class="ghost">Preview export</button>
+            <button id="downloadImage" type="button" class="ghost">Download PNG</button>
+          </div>
+        </div>
+        <div id="studioCanvasWrap" class="studio-canvas-wrap"><canvas id="designCanvas"></canvas></div>
+        <p id="studioStatus" class="note" role="status" aria-live="polite">Loading model catalog…</p>
+      </div>
+      <div class="studio-preview-panel studio-panel">
+        <div><h2>Device color preview</h2><p id="exportSize" class="note">Final image size is the model's native resolution.</p><p id="exportPaletteNote" class="note">Full color choices are converted to the model's available palette before sending.</p></div>
+        <img id="exportPreview" alt="Converted label image preview" class="studio-export-preview">
+      </div>
+    </section>
+
+    <aside class="studio-publish studio-panel">
+      <h2>Send to labels</h2>
+      <p id="publishScope" class="studio-scope-summary note">Choose a retail chain and store above.</p>
+      <label for="labelSearch">Label IDs <small>Type to search in the selected store, then choose a result.</small></label>
+      <div class="studio-label-search-wrap">
+        <input id="labelSearch" autocomplete="off" placeholder="Start typing a label ID…" aria-autocomplete="list" aria-controls="labelSuggestions">
+        <div id="labelSuggestions" class="studio-suggestions hide" role="listbox" aria-label="Matching labels"></div>
+      </div>
+      <p id="labelSearchStatus" class="note studio-search-status" role="status" aria-live="polite"></p>
+      <div id="selectedLabels" class="studio-selected-labels" aria-label="Selected labels"></div>
+      <label for="pageNumber">Page number</label><input id="pageNumber" type="number" min="0" value="0">
+      <label for="registrationCode">Registration code <small>(optional)</small></label><input id="registrationCode" autocomplete="off">
+      <label for="transmissionStrategy">Transmission strategy</label>
+      <select id="transmissionStrategy"><option value="IF_REQUIRED">IF_REQUIRED · send only if changed</option><option value="ALWAYS">ALWAYS · send even if unchanged</option></select>
+      <label class="studio-check"><input id="partialUpdate" type="checkbox"> Preserve pages not included in this request</label>
+      <p class="studio-warning">By default, this replaces the label's existing page images. Publishing requires confirmation.</p>
+      <button id="sendDesign" type="button" class="studio-send" disabled>Send design</button>
+      <pre id="publishResult" class="studio-result" aria-live="polite">No design sent.</pre>
+    </aside>
+  </section>
+</main>
+<script src="service.js"></script>
+<script src="api.js"></script>
+<script src="studio.bundle.js"></script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Vusion Console · Manager</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="manager.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><i></i>Vusion<b>Console</b></div>
+  <nav><a href="index.html">API</a><a class="on" href="manager.html">Manager</a><a href="studio.html">Studio</a></nav>
+  <div class="scope">
+    <select id="chain" title="Retail chain"></select>
+    <select id="store" title="Store (optional)"></select>
+    <span id="storeLoadStatus" class="note" role="status" aria-live="polite"></span>
+    <span id="apiLoading" class="api-loading hide" role="status" aria-live="polite"><i></i>Loading API…</span>
+    <span id="keyState" class="pill"></span>
+    <label class="sw"><input type="checkbox" id="safe" checked> Safe mode</label>
+  </div>
+</header>
+<main>
+  <section class="manager-head">
+    <div><p class="eyebrow">STORE OPERATIONS</p><h1>Label Manager</h1>
+      <p class="note">Browse the full store label list, search across the selected store scope, and manage items.</p></div>
+    <div class="manager-actions">
+      <a class="button-link" href="https://ses-esl.atlassian.net/wiki/spaces/VRN/pages/2316828709/Docs" target="_blank" rel="noopener noreferrer">Vusion docs ↗</a>
+      <button id="refreshView" type="button">Refresh</button>
+    </div>
+  </section>
+  <nav class="manager-subnav" aria-label="Manager sections">
+    <a id="labelsNav" href="manager.html?view=labels">Labels</a>
+    <a id="itemsNav" href="manager.html?view=items">Items</a>
+  </nav>
+  <div id="notice" class="manager-notice note" role="status">Loading Manager…</div>
+
+  <section id="labelsView" class="manager-view">
+    <div id="metrics" class="metrics manager-metrics"></div>
+    <p class="note manager-chart-note">Charts and filters describe loaded labels. Click a hardware model to filter the list; click it again or choose All models to clear.</p>
+    <section class="manager-analytics">
+      <article class="manager-panel"><h2>Connectivity</h2><div id="connectivityChart" class="manager-chart"></div></article>
+      <article class="manager-panel"><h2>Battery health</h2><div id="batteryChart" class="manager-chart"></div></article>
+      <article class="manager-panel"><h2>Hardware types</h2><div id="hardwareChart" class="manager-chart"></div></article>
+    </section>
+    <section class="manager-global-actions manager-panel">
+      <div><h2>Store-wide actions</h2><p class="note">Each action asks for its target every time. Writes require Safe mode off and a final confirmation.</p></div>
+      <div class="manager-actions manager-actions-wrap">
+        <button id="globalRefresh" class="ghost" type="button">Refresh all labels</button>
+        <button id="globalUnmatch" class="danger" type="button">Unmatch labels</button>
+        <button id="globalFlash" class="danger" type="button">Flash labels</button>
+        <button id="globalStopFlash" class="ghost" type="button">Stop flashing</button>
+      </div>
+    </section>
+    <section class="manager-toolbar">
+      <label class="manager-search">Search all labels in scope<input id="search" placeholder="Label ID, item ID, name, model…"></label>
+      <label>Status<select id="statusFilter"><option value="">All statuses</option></select></label>
+      <label>Matching<select id="matchFilter"><option value="">All labels</option><option value="matched">Matched</option><option value="unmatched">Unmatched</option></select></label>
+      <label>Last changed<select id="changedFilter"><option value="">Any time</option><option value="day">Last 24 hours</option><option value="week">Last 7 days</option><option value="month">Last 30 days</option><option value="quarter">Last 90 days</option><option value="unknown">Unknown date</option></select></label>
+      <label>Battery<select id="batteryFilter"><option value="">All levels</option><option value="good">Healthy</option><option value="mid">Fair</option><option value="low">Low</option><option value="unknown">Unknown</option></select></label>
+      <label>Page size<select id="pageSize"><option value="50">50</option><option value="100" selected>100</option><option value="250">250</option><option value="500">500</option><option value="1000">1000</option><option value="all">All</option></select></label>
+    </section>
+    <section class="manager-panel">
+      <div class="manager-list-heading">
+        <div><h2>Labels</h2><small id="resultCount">Not loaded</small></div>
+        <div class="row"><button id="prev" class="ghost" type="button">‹</button><span id="pageLabel" class="note">Page 1</span><button id="next" class="ghost" type="button">›</button></div>
+      </div>
+      <div id="labelList" class="manager-label-grid"></div>
+    </section>
+  </section>
+
+  <section id="labelDetailView" class="manager-view hide">
+    <div class="manager-back-row"><a id="backToLabels" class="button-link" href="manager.html?view=labels">← Back to labels</a><span id="detailScope" class="note"></span></div>
+    <div id="labelDetail" class="manager-panel"></div>
+  </section>
+
+  <section id="itemsView" class="manager-view hide">
+    <section class="manager-toolbar manager-items-toolbar">
+      <label class="manager-search">Search items across the selected store scope<input id="itemSearch" placeholder="Item ID, name, barcode…"><small class="note">Search scans all item pages; page size applies when search is blank.</small></label>
+      <label>Page size<select id="itemPageSize"><option value="50">50</option><option value="100" selected>100</option><option value="250">250</option><option value="500">500</option><option value="1000">1000</option><option value="all">All</option></select></label>
+      <button id="itemRefresh" type="button">Refresh items</button>
+    </section>
+    <section class="manager-panel">
+      <div class="manager-list-heading">
+        <div><h2>Items</h2><small id="itemResultCount">Not loaded</small></div>
+        <div class="row"><button id="itemPrev" class="ghost" type="button">‹</button><span id="itemPageLabel" class="note">Page 1</span><button id="itemNext" class="ghost" type="button">›</button></div>
+      </div>
+      <div id="itemList" class="manager-item-grid"></div>
+    </section>
+  </section>
+
+  <section id="itemDetailView" class="manager-view hide">
+    <div class="manager-back-row"><a id="backToItems" class="button-link" href="manager.html?view=items">← Back to items</a><span id="itemDetailScope" class="note"></span></div>
+    <div id="itemDetail" class="manager-panel"></div>
+  </section>
+
+  <details class="manager-log">
+    <summary>Manager history and API requests</summary>
+    <p class="note">Change history is local to this browser, not Vusion's server-side history.</p>
+    <div id="history"></div>
+  </details>
+</main>
+
+<dialog id="globalDialog" class="manager-dialog">
+  <div class="manager-dialog-content">
+    <div class="manager-dialog-heading"><div><p class="eyebrow">CONFIRM STORE ACTION</p><h2 id="actionTitle">Action</h2></div><button id="closeAction" class="ghost" type="button" aria-label="Close">×</button></div>
+    <p id="actionDescription" class="note"></p>
+    <label>Target for this action<select id="actionScope"></select></label>
+    <div id="actionPlan" class="manager-action-plan note">Loading target summary…</div>
+    <label id="actionPayloadWrap" class="manager-payload">Documented JSON body (required)
+      <textarea id="actionPayload" spellcheck="false" placeholder="Paste the documented API request body. The schema is not inferred by this app."></textarea>
+    </label>
+    <div id="actionPayloadNote" class="note">The same body will be sent once to each selected store. Verify it is valid for this endpoint and scope.</div>
+    <div class="manager-dialog-buttons"><button id="cancelAction" class="ghost" type="button">Cancel</button><button id="runAction" type="button" disabled>Confirm action</button></div>
+  </div>
+</dialog>
+
+<script src="service.js"></script>
+<script src="api.js"></script>
+<script src="manager.js"></script>
+</body>
+</html>

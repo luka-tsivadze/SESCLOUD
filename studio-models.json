@@ -1,0 +1,26 @@
+{
+  "models": [
+    {
+      "id": "1.6bwr",
+      "name": "1.6 BWR",
+      "width": 152,
+      "height": 152,
+      "palette": ["#FFFFFF", "#000000", "#FF0000"]
+    },
+    {
+      "id": "1.5bwry",
+      "name": "1.5 BWRy",
+      "width": 200,
+      "height": 200,
+      "palette": ["#FFFFFF", "#000000", "#FF0000", "#FFFF00"]
+    },
+    {
+      "id": "2.2bwry",
+      "name": "2.2 BWRY",
+      "width": 212,
+      "height": 104,
+      "palette": ["#FFFFFF", "#000000", "#FF0000", "#FFFF00"]
+    }
+  
+  ]
+}

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vusion Console</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="top">
+  <div class="brand"><i></i>Vusion<b>Console</b></div>
+  <nav><a class="on" href="index.html">API</a><a href="manager.html">Manager</a><a href="studio.html">Studio</a></nav>
+  <div class="scope">
+    <select id="chain" title="Retail chain"></select>
+    <select id="store" title="Store (optional)"></select>
+    <span id="storeLoadStatus" class="note" role="status" aria-live="polite"></span>
+    <span id="apiLoading" class="api-loading hide" role="status" aria-live="polite"><i></i>Loading API…</span>
+    <span id="keyState" class="pill"></span>
+    <label class="sw"><input type="checkbox" id="safe" checked> Safe mode</label>
+  </div>
+</header>
+<main>
+<div class="tabs" id="tabs">
+  <button data-t="console" class="on">Request</button><button data-t="events">Event checker</button>
+  <button data-t="csv">CSV checker</button><button data-t="log">Request log</button>
+</div>
+ 
+<section id="t-console" class="tab on card">
+  <h3>Request <small id="scopeNote"></small></h3>
+  <select id="op"></select>
+  <p id="desc" class="note"></p><code id="route"></code>
+  <div id="params" class="grid"></div>
+  <div id="csvBox" class="hide"><label>CSV file (settings: CSV checker tab)</label>
+    <input type="file" id="csvFile" accept=".csv,text/csv"><div id="csvSum" class="note"></div></div>
+  <div id="jsonBox" class="hide"><label>JSON body</label>
+    <textarea id="json" spellcheck="false"></textarea>
+    <div id="jsonConfigOption" class="hide"><label>Configuration name (swConfigurationName, optional)</label>
+      <input id="jsonConfigName" placeholder="e.g. aversi-json"></div>
+    <div class="row"><button class="ghost" id="fmt">Format</button><button class="ghost" id="ex">Insert item example</button><span id="jsonState" class="note"></span></div></div>
+  <details><summary>Advanced</summary><div class="grid">
+    <label>Poll attempts: <b id="av"></b><input type="range" id="attempts" min="1" max="60"></label>
+    <label>Poll interval (ms): <b id="dv"></b><input type="range" id="delay" min="1000" max="10000" step="500"></label>
+    <label>Extra query string<input id="query" placeholder="search=...&sort=..."></label></div></details>
+  <div class="row"><button class="ghost" id="prev">Preview request</button><button id="send">Send</button></div>
+</section>
+
+<section id="t-events" class="tab card">
+  <h3>Correlation ID checker</h3>
+  <div class="row"><input id="evId" placeholder="Correlation ID" style="flex:1"><button id="evGo">Check</button></div>
+  <p class="note">Uses the selected scope. Session history (cleared on reload):</p><div id="evList" class="chips"></div>
+</section>
+
+<section id="t-csv" class="tab card">
+  <h3>File checker</h3>
+  <label>Format<select id="checkFormat"><option value="csv">CSV</option><option value="json">JSON (items)</option></select></label>
+  <div id="csvOptions"><div class="grid4">
+    <label>Delimiter<input id="c_delim" maxlength="1"></label>
+    <label>Expected columns (0 = from header)<input id="c_cols" type="number" min="0"></label>
+    <label>Studio filename pattern<input id="c_pat"></label>
+    <label>Configuration name (header)<input id="c_name"></label></div></div>
+  <div id="jsonOptions" class="row hide">
+    <label class="sw"><input type="checkbox" id="jsonCheckName" checked> Require <code>name</code> field (empty allowed)</label>
+    <label class="sw"><input type="checkbox" id="jsonCheckPrice"> Check <code>price</code> when present (number)</label>
+  </div>
+  <label>File</label><input type="file" id="csvFile2" accept=".csv,.json,text/csv,application/json">
+  <div class="row"><button id="csvGo">Check CSV</button></div><div id="csvRep"></div>
+</section>
+
+<section id="t-labels" class="tab card">
+  <h3>Labels <small id="lstat"></small></h3>
+  <div class="grid4">
+    <label>Page size: <b id="lsv"></b><input type="range" id="lsize" min="10" max="5000" step="10"></label>
+    <label>Search<input id="lq" placeholder="ID, product, SKU, scenario (API search after 2s)"></label>
+    <label>Connectivity<select id="lst"><option value="">All</option></select></label>
+    <label>Battery ≤ <b id="lbv"></b><input type="range" id="lbat" min="0" max="100" value="100"></label></div>
+  <div class="row"><label class="sw"><input type="checkbox" id="lall"> Load all pages</label>
+    <label class="sw"><input type="checkbox" id="lunl"> Unlinked only</label>
+    <button id="lgo">Load</button><button class="ghost" id="lpv">‹</button><button class="ghost" id="lnx">›</button></div>
+  <div id="lstats" class="metrics"></div><div id="lgrid" class="cards"></div>
+</section>
+
+<section id="t-log" class="tab card">
+  <h3>Request log</h3><div class="row"><button class="ghost" id="logCopy">Copy JSON</button><button class="ghost" id="logClr">Clear</button></div>
+  <div class="scroll"><table id="logT"></table></div>
+</section>
+
+<section class="card"><h3>Result</h3><div id="metrics" class="metrics"></div>
+  <div class="row"><button class="ghost hide" id="stopPoll">Stop polling</button>
+    <button class="ghost hide" id="copyResult">Copy full result</button>
+    <button class="ghost hide" id="csvDiag">Diagnose uploaded CSV</button><span id="copyResultState" class="note"></span></div>
+  <pre id="result">No request sent.</pre></section>
+</main>
+<script src="service.js"></script><script src="csv.js"></script><script src="api.js"></script><script src="app.js"></script>
+</body></html>
